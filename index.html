@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyeShare - Share & Download</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: white; text-align: center; margin: 0; padding: 20px; }
+        
+        /* --- Animated Title --- */
+        h1 {
+            font-size: 32px; font-weight: bold; margin-bottom: 30px; color: #007bff;
+            text-shadow: 0 0 10px rgba(0, 123, 255, 0.6);
+            background: linear-gradient(to right, #007bff 10%, #fff 40%, #fff 60%, #007bff 90%);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite, glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+        @keyframes glow { from { text-shadow: 0 0 10px rgba(0, 123, 255, 0.5); } to { text-shadow: 0 0 25px rgba(0, 123, 255, 1); } }
+
+        /* Sections Layout */
+        .container { max-width: 900px; margin: 20px auto 40px auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+        .folder-card { background: #1e1e1e; padding: 20px; border-radius: 12px; cursor: pointer; border: 1px solid #333; transition: 0.3s; }
+        .folder-card:hover { border-color: #007bff; transform: scale(1.05); }
+
+        /* Home Files Area (New) */
+        .home-files-list { max-width: 900px; margin: 0 auto 30px auto; text-align: left; background: #111; padding: 15px; border-radius: 10px; border: 1px solid #222; display:none; }
+
+        /* Upload Section */
+        .main-upload { background: #1e1e1e; max-width: 600px; margin: 20px auto; padding: 20px; border-radius: 15px; border: 1px solid #007bff; }
+        .upload-btn { background: #0764c7; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+
+        /* Notice Board */
+        .notice-board { 
+            background: #1e1e1e; max-width: 900px; margin: 40px auto; padding: 20px; 
+            border-radius: 15px; border: 1px solid #ffcc00; text-align: left;
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.2);
+        }
+        .notice-title { color: #ffcc00; font-weight: bold; margin-bottom: 10px; font-size: 18px; }
+        #adminNotice { color: #ddd; font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
+
+        /* Progress Bar */
+        .progress-container { display: none; margin-top: 15px; background: #333; border-radius: 10px; overflow: hidden; height: 10px; }
+        .progress-bar { background: #007bff; width: 0%; height: 100%; transition: 0.1s; }
+        .stats { font-size: 12px; color: #aaa; margin-top: 5px; display: flex; justify-content: space-between; }
+
+        /* Modal Style */
+        #fileModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; padding-top: 40px; }
+        .modal-content { background: #1e1e1e; max-width: 600px; margin: auto; padding: 20px; border-radius: 15px; text-align: left; position: relative; border: 1px solid #333; }
+        .file-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #333; }
+        .download-btn { background: #28a745; color: white; padding: 6px 12px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 13px; }
+        .close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; color: #ff4d4d; font-size: 24px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>HyeShare By ARYA KHUSHWANT SINGH 🚀</h1>
+
+    <div class="container" id="folderContainer">Folders loading...</div>
+
+    <div id="homeFilesArea" class="home-files-list">
+        <h3 style="color:#007bff; margin-top:0;">🏠 Home Files (Quick Uploads)</h3>
+        <div id="homeFileList"></div>
+    </div>
+
+    <div class="main-upload">
+        <h3 style="margin-top:0;">📤 Quick Upload to Home</h3>
+        <input type="file" id="homeFileInp" style="width:100%; color:#aaa;">
+        <button class="upload-btn" onclick="handleUpload('homeFileInp', 'Home')">Upload Now</button>
+        <div id="homeProgressCont" class="progress-container"><div id="homeBar" class="progress-bar"></div></div>
+        <div class="stats"><span id="homePercent"></span> <span id="homeSpeed"></span></div>
+    </div>
+
+    <div class="notice-board">
+        <div class="notice-title">🔔 Important Notice from Admin</div>
+        <div id="adminNotice">Fetching latest updates...</div>
+    </div>
+
+    <div id="fileModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <h2 id="modalTitle" style="color:#007bff;">Folder</h2>
+            <div id="fileList" style="max-height: 250px; overflow-y: auto; margin-bottom: 20px;"></div>
+            <div style="border-top: 1px dashed #444; padding-top: 15px;">
+                <h4>📤 Upload to this Folder</h4>
+                <input type="file" id="modalFileInp" style="width: 100%; color:#aaa;">
+                <button class="upload-btn" onclick="handleUpload('modalFileInp', window.currentOpenFolder)">Upload to Folder</button>
+                <div id="modalProgressCont" class="progress-container"><div id="modalBar" class="progress-bar"></div></div>
+                <div class="stats"><span id="modalPercent"></span> <span id="modalSpeed"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where, addDoc, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDUjS6FH_RXq64y6uYIKuOdr9ijnBFQADU",
+            authDomain: "arya-khushwant-singh.firebaseapp.com",
+            projectId: "arya-khushwant-singh",
+            storageBucket: "arya-khushwant-singh.appspot.com",
+            messagingSenderId: "544272768370",
+            appId: "1:544272768370:web:e6e18d58ee915b8d8f91eb"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const CLOUD = "dkny7yzn5";
+        const PRESET = "HyeShareByAryaKhushwantSingh";
+        window.currentOpenFolder = "";
+
+        // --- 1. Load Folders & Home Files ---
+        async function loadData() {
+            const container = document.getElementById('folderContainer');
+            const homeArea = document.getElementById('homeFilesArea');
+            const homeList = document.getElementById('homeFileList');
+            
+            // Fetch Folders
+            const folderSnap = await getDocs(collection(db, "folders"));
+            container.innerHTML = "";
+            folderSnap.forEach(dDoc => {
+                const data = dDoc.data();
+                const card = document.createElement('div');
+                card.className = 'folder-card';
+                card.innerHTML = `<h3>📁 ${data.folderName}</h3>${data.isLocked ? '🔒 Private' : '🌍 Public'}`;
+                card.onclick = () => openFolder(data.folderName, data.password);
+                container.appendChild(card);
+            });
+
+            // Fetch Home Files (Direct Uploads)
+            const homeQuery = query(collection(db, "files"), where("folderName", "==", "Home"));
+            const homeSnap = await getDocs(homeQuery);
+            if (!homeSnap.empty) {
+                homeArea.style.display = 'block';
+                homeList.innerHTML = "";
+                homeSnap.forEach(fDoc => {
+                    const f = fDoc.data();
+                    homeList.innerHTML += `<div class="file-item"><span>📄 ${f.fileName}</span> <a href="${f.url}" target="_blank" class="download-btn">Download</a></div>`;
+                });
+            }
+        }
+
+        // --- 2. Notice Listen ---
+        onSnapshot(doc(db, "settings", "notice"), (docSnap) => {
+            const noticeArea = document.getElementById('adminNotice');
+            if (docSnap.exists()) noticeArea.innerText = docSnap.data().text;
+            else noticeArea.innerText = "No updates yet.";
+        });
+
+        // --- 3. Open Folder ---
+        window.openFolder = async (name, pass) => {
+            if(pass && prompt("Enter Password:") !== pass) return alert("Wrong Password!");
+            window.currentOpenFolder = name;
+            document.getElementById('modalTitle').innerText = "Folder: " + name;
+            document.getElementById('fileModal').style.display = 'block';
+            refreshFiles();
+        }
+
+        async function refreshFiles() {
+            const list = document.getElementById('fileList');
+            list.innerHTML = "Loading...";
+            const q = query(collection(db, "files"), where("folderName", "==", window.currentOpenFolder));
+            const snap = await getDocs(q);
+            list.innerHTML = snap.empty ? "This folder is empty." : "";
+            snap.forEach(docSnap => {
+                const f = docSnap.data();
+                list.innerHTML += `<div class="file-item"><span>📄 ${f.fileName}</span> <a href="${f.url}" target="_blank" class="download-btn">Download</a></div>`;
+            });
+        }
+
+        // --- 4. Advanced Upload ---
+        window.handleUpload = async (inputId, folderName) => {
+            const file = document.getElementById(inputId).files[0];
+            if(!file) return alert("Please select a file!");
+
+            const prefix = inputId === 'homeFileInp' ? 'home' : 'modal';
+            const bar = document.getElementById(prefix + 'Bar');
+            const cont = document.getElementById(prefix + 'ProgressCont');
+            const perTxt = document.getElementById(prefix + 'Percent');
+            const speedTxt = document.getElementById(prefix + 'Speed');
+
+            cont.style.display = 'block';
+            let startTime = Date.now();
+
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD}/auto/upload`);
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    bar.style.width = percent + "%";
+                    perTxt.innerText = percent + "%";
+                    let duration = (Date.now() - startTime) / 1000;
+                    let speed = (e.loaded / 1024 / duration).toFixed(2);
+                    speedTxt.innerText = speed > 1024 ? (speed/1024).toFixed(2) + " MB/s" : speed + " KB/s";
+                }
+            };
+
+            xhr.onload = async () => {
+                const res = JSON.parse(xhr.responseText);
+                if(res.secure_url) {
+                    await addDoc(collection(db, "files"), {
+                        folderName: folderName,
+                        fileName: file.name,
+                        url: res.secure_url,
+                        date: new Date().toISOString()
+                    });
+                    alert("Upload Success!");
+                    location.reload();
+                }
+            };
+            const fd = new FormData();
+            fd.append("file", file);
+            fd.append("upload_preset", PRESET);
+            xhr.send(fd);
+        }
+
+        window.closeModal = () => document.getElementById('fileModal').style.display = 'none';
+        loadData();
+    </script>
+</body>
+</html>
