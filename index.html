@@ -2,14 +2,20 @@
 <html lang="en">
 <head>
     <meta name="description" content="HyeShare - Official Cloud Storage & File Sharing by ARYA KHUSHWANT SINGH">
-<meta name="keywords" content="HyeShare, Arya Khushwant Singh, Cloud Storage, Free File Hosting">
+    <meta name="keywords" content="HyeShare, Arya Khushwant Singh, Cloud Storage, Free File Hosting">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HyeShare - Share & Download</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: white; text-align: center; margin: 0; padding: 20px; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: white; text-align: center; margin: 0; padding: 20px; transition: background 0.5s ease; position: relative; overflow-x: hidden; min-height: 100vh; }
         
-        /* --- Animated Title --- */
+        /* --- BACKGROUND ANIMATIONS --- */
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        
+        .gradient-bg { background: linear-gradient(-45deg, #0f0f0f, #1a1a1a, #001f3f, #000c1a); background-size: 400% 400%; animation: grad-anim 15s ease infinite; }
+        @keyframes grad-anim { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* --- UI Elements --- */
         h1 {
             font-size: 32px; font-weight: bold; margin-bottom: 30px; color: #007bff;
             text-shadow: 0 0 10px rgba(0, 123, 255, 0.6);
@@ -20,33 +26,20 @@
         @keyframes shine { to { background-position: 200% center; } }
         @keyframes glow { from { text-shadow: 0 0 10px rgba(0, 123, 255, 0.5); } to { text-shadow: 0 0 25px rgba(0, 123, 255, 1); } }
 
-        /* Sections Layout */
-        .container { max-width: 900px; margin: 20px auto 40px auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
-        .folder-card { background: #1e1e1e; padding: 20px; border-radius: 12px; cursor: pointer; border: 1px solid #333; transition: 0.3s; }
-        .folder-card:hover { border-color: #007bff; transform: scale(1.05); }
+        .container { max-width: 900px; margin: 20px auto 40px auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; position: relative; z-index: 1; }
+        .folder-card { background: rgba(30, 30, 30, 0.8); backdrop-filter: blur(10px); padding: 20px; border-radius: 12px; cursor: pointer; border: 1px solid #333; transition: 0.3s; }
+        .folder-card:hover { border-color: #007bff; transform: scale(1.05); box-shadow: 0 0 15px rgba(0, 123, 255, 0.3); }
 
-        /* Home Files Area (New) */
-        .home-files-list { max-width: 900px; margin: 0 auto 30px auto; text-align: left; background: #111; padding: 15px; border-radius: 10px; border: 1px solid #222; display:none; }
-
-        /* Upload Section */
-        .main-upload { background: #1e1e1e; max-width: 600px; margin: 20px auto; padding: 20px; border-radius: 15px; border: 1px solid #007bff; }
+        .home-files-list { max-width: 900px; margin: 0 auto 30px auto; text-align: left; background: rgba(17, 17, 17, 0.8); backdrop-filter: blur(5px); padding: 15px; border-radius: 10px; border: 1px solid #222; display:none; }
+        .main-upload { background: rgba(30, 30, 30, 0.85); backdrop-filter: blur(10px); max-width: 600px; margin: 20px auto; padding: 20px; border-radius: 15px; border: 1px solid #007bff; position: relative; z-index: 1; }
         .upload-btn { background: #0764c7; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
 
-        /* Notice Board */
-        .notice-board { 
-            background: #1e1e1e; max-width: 900px; margin: 40px auto; padding: 20px; 
-            border-radius: 15px; border: 1px solid #ffcc00; text-align: left;
-            box-shadow: 0 0 15px rgba(255, 204, 0, 0.2);
-        }
+        .notice-board { background: rgba(30, 30, 30, 0.8); backdrop-filter: blur(10px); max-width: 900px; margin: 40px auto; padding: 20px; border-radius: 15px; border: 1px solid #ffcc00; text-align: left; box-shadow: 0 0 15px rgba(255, 204, 0, 0.2); }
         .notice-title { color: #ffcc00; font-weight: bold; margin-bottom: 10px; font-size: 18px; }
-        #adminNotice { color: #ddd; font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
-
-        /* Progress Bar */
+        
         .progress-container { display: none; margin-top: 15px; background: #333; border-radius: 10px; overflow: hidden; height: 10px; }
         .progress-bar { background: #007bff; width: 0%; height: 100%; transition: 0.1s; }
-        .stats { font-size: 12px; color: #aaa; margin-top: 5px; display: flex; justify-content: space-between; }
-
-        /* Modal Style */
+        
         #fileModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; padding-top: 40px; }
         .modal-content { background: #1e1e1e; max-width: 600px; margin: auto; padding: 20px; border-radius: 15px; text-align: left; position: relative; border: 1px solid #333; }
         .file-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #333; }
@@ -55,6 +48,8 @@
     </style>
 </head>
 <body>
+
+    <canvas id="bg-canvas"></canvas>
 
     <h1>HyeShare By ARYA KHUSHWANT SINGH 🚀</h1>
 
@@ -70,7 +65,7 @@
         <input type="file" id="homeFileInp" style="width:100%; color:#aaa;">
         <button class="upload-btn" onclick="handleUpload('homeFileInp', 'Home')">Upload Now</button>
         <div id="homeProgressCont" class="progress-container"><div id="homeBar" class="progress-bar"></div></div>
-        <div class="stats"><span id="homePercent"></span> <span id="homeSpeed"></span></div>
+        <div class="stats" style="display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-top: 5px;"><span id="homePercent"></span> <span id="homeSpeed"></span></div>
     </div>
 
     <div class="notice-board">
@@ -88,7 +83,7 @@
                 <input type="file" id="modalFileInp" style="width: 100%; color:#aaa;">
                 <button class="upload-btn" onclick="handleUpload('modalFileInp', window.currentOpenFolder)">Upload to Folder</button>
                 <div id="modalProgressCont" class="progress-container"><div id="modalBar" class="progress-bar"></div></div>
-                <div class="stats"><span id="modalPercent"></span> <span id="modalSpeed"></span></div>
+                <div class="stats" style="display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-top: 5px;"><span id="modalPercent"></span> <span id="modalSpeed"></span></div>
             </div>
         </div>
     </div>
@@ -112,13 +107,85 @@
         const PRESET = "HyeShareByAryaKhushwantSingh";
         window.currentOpenFolder = "";
 
-        // --- 1. Load Folders & Home Files ---
+        // --- ANIMATION CONTROLLER ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId;
+
+        function setAnimation(type) {
+            cancelAnimationFrame(animId);
+            document.body.classList.remove('gradient-bg');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles = [];
+
+            if(type === 'gradient') {
+                document.body.classList.add('gradient-bg');
+            } else if(type === 'particles') {
+                initParticles();
+            } else if(type === 'waves') {
+                initWaves();
+            }
+        }
+
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<80; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 1,
+                    speedX: Math.random() * 1 - 0.5,
+                    speedY: Math.random() * 1 - 0.5
+                });
+            }
+            function animate() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                ctx.fillStyle = "rgba(0, 123, 255, 0.5)";
+                particles.forEach(p => {
+                    p.x += p.speedX; p.y += p.speedY;
+                    if(p.x > canvas.width) p.x = 0;
+                    if(p.y > canvas.height) p.y = 0;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+                });
+                animId = requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function initWaves() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let offset = 0;
+            function animate() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                ctx.fillStyle = "rgba(0, 123, 255, 0.05)";
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height);
+                for(let x=0; x<canvas.width; x++) {
+                    let y = Math.sin(x * 0.01 + offset) * 20 + canvas.height * 0.8;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(canvas.width, canvas.height);
+                ctx.fill();
+                offset += 0.02;
+                animId = requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Listen for Real-time Appearance Changes
+        onSnapshot(doc(db, "settings", "appearance"), (s) => {
+            if(s.exists()) setAnimation(s.data().background);
+        });
+
+        // --- DATA LOGIC ---
         async function loadData() {
             const container = document.getElementById('folderContainer');
             const homeArea = document.getElementById('homeFilesArea');
             const homeList = document.getElementById('homeFileList');
             
-            // Fetch Folders
             const folderSnap = await getDocs(collection(db, "folders"));
             container.innerHTML = "";
             folderSnap.forEach(dDoc => {
@@ -130,7 +197,6 @@
                 container.appendChild(card);
             });
 
-            // Fetch Home Files (Direct Uploads)
             const homeQuery = query(collection(db, "files"), where("folderName", "==", "Home"));
             const homeSnap = await getDocs(homeQuery);
             if (!homeSnap.empty) {
@@ -143,14 +209,12 @@
             }
         }
 
-        // --- 2. Notice Listen ---
         onSnapshot(doc(db, "settings", "notice"), (docSnap) => {
             const noticeArea = document.getElementById('adminNotice');
             if (docSnap.exists()) noticeArea.innerText = docSnap.data().text;
             else noticeArea.innerText = "No updates yet.";
         });
 
-        // --- 3. Open Folder ---
         window.openFolder = async (name, pass) => {
             if(pass && prompt("Enter Password:") !== pass) return alert("Wrong Password!");
             window.currentOpenFolder = name;
@@ -171,11 +235,9 @@
             });
         }
 
-        // --- 4. Advanced Upload ---
         window.handleUpload = async (inputId, folderName) => {
             const file = document.getElementById(inputId).files[0];
             if(!file) return alert("Please select a file!");
-
             const prefix = inputId === 'homeFileInp' ? 'home' : 'modal';
             const bar = document.getElementById(prefix + 'Bar');
             const cont = document.getElementById(prefix + 'ProgressCont');
@@ -187,7 +249,6 @@
 
             const xhr = new XMLHttpRequest();
             xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD}/auto/upload`);
-
             xhr.upload.onprogress = (e) => {
                 if (e.lengthComputable) {
                     const percent = Math.round((e.loaded / e.total) * 100);
@@ -203,10 +264,7 @@
                 const res = JSON.parse(xhr.responseText);
                 if(res.secure_url) {
                     await addDoc(collection(db, "files"), {
-                        folderName: folderName,
-                        fileName: file.name,
-                        url: res.secure_url,
-                        date: new Date().toISOString()
+                        folderName: folderName, fileName: file.name, url: res.secure_url, date: new Date().toISOString()
                     });
                     alert("Upload Success!");
                     location.reload();
